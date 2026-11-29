@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="1-create-toll-settings" author="Viggo Ahl">
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="1-create-toll-settings" author="toll-calculator" changeLogFile="db/changelog/db.changelog-master.yaml"/></not>
+            <not><tableExists tableName="toll_settings"/></not>
+        </preConditions>
+        <createTable tableName="toll_settings">
+            <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="max_daily_fee" type="INT"><constraints nullable="false"/></column>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

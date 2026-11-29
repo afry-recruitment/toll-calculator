@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="7-historical-toll-rules" author="Viggo Ahl">
+        <validCheckSum>9:accf8d232e691956b0bca80fb750c283</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="7-historical-toll-rules" author="toll-calculator" changeLogFile="db/changelog/db.changelog-master.yaml"/></not>
+        </preConditions>
+        <addColumn tableName="toll_fee_period">
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="valid_from" type="TIMESTAMP WITH TIME ZONE" defaultValue="1900-01-01 00:00:00+00:00"><constraints nullable="false"/></column>
+            <column name="archived_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+        <createTable tableName="toll_daily_limit_history">
+            <column name="effective_date" type="DATE"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="max_daily_fee" type="INT"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="vehicle_exemption_history">
+            <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="vehicle_type" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="valid_from" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false"/></column>
+            <column name="toll_free" type="BOOLEAN"><constraints nullable="false"/></column>
+        </createTable>
+        <sql>
+            INSERT INTO toll_daily_limit_history (effective_date, max_daily_fee)
+              SELECT DATE '1900-01-01', max_daily_fee FROM toll_settings WHERE id = 1;
+            INSERT INTO vehicle_exemption_history (vehicle_type, valid_from, toll_free)
+              SELECT vehicle_type, TIMESTAMP WITH TIME ZONE '1900-01-01 00:00:00+00', toll_free FROM vehicle_type_exemption;
+        </sql>
+        <createIndex tableName="vehicle_exemption_history" indexName="idx_exemption_history">
+            <column name="vehicle_type"/><column name="valid_from"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="4-default-toll-data" author="Viggo Ahl">
+        <validCheckSum>9:a090512f3d82217f931b4238da4215d4</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="4-default-toll-data" author="toll-calculator" changeLogFile="db/changelog/db.changelog-master.yaml"/></not>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM toll_settings</sqlCheck>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM toll_fee_period</sqlCheck>
+        </preConditions>
+        <insert tableName="toll_settings">
+            <column name="id" valueNumeric="1"/><column name="max_daily_fee" valueNumeric="60"/>
+        </insert>
+        <insert tableName="toll_fee_period">
+            <column name="start_time" valueDate="06:00:00"/><column name="stop_time" valueDate="06:30:00"/><column name="fee" valueNumeric="8"/>
+        </insert>
+        <insert tableName="toll_fee_period">
+            <column name="start_time" valueDate="06:30:00"/><column name="stop_time" valueDate="07:00:00"/><column name="fee" valueNumeric="13"/>
+        </insert>
+        <insert tableName="toll_fee_period">
+            <column name="start_time" valueDate="07:00:00"/><column name="stop_time" valueDate="08:00:00"/><column name="fee" valueNumeric="18"/>
+        </insert>
+        <insert tableName="toll_fee_period">
+            <column name="start_time" valueDate="08:00:00"/><column name="stop_time" valueDate="08:30:00"/><column name="fee" valueNumeric="13"/>
+        </insert>
+        <insert tableName="toll_fee_period">
+            <column name="start_time" valueDate="08:30:00"/><column name="stop_time" valueDate="15:00:00"/><column name="fee" valueNumeric="8"/>
+        </insert>
+        <insert tableName="toll_fee_period">
+            <column name="start_time" valueDate="15:00:00"/><column name="stop_time" valueDate="15:30:00"/><column name="fee" valueNumeric="13"/>
+        </insert>
+        <insert tableName="toll_fee_period">
+            <column name="start_time" valueDate="15:30:00"/><column name="stop_time" valueDate="17:00:00"/><column name="fee" valueNumeric="18"/>
+        </insert>
+        <insert tableName="toll_fee_period">
+            <column name="start_time" valueDate="17:00:00"/><column name="stop_time" valueDate="18:00:00"/><column name="fee" valueNumeric="13"/>
+        </insert>
+        <insert tableName="toll_fee_period">
+            <column name="start_time" valueDate="18:00:00"/><column name="stop_time" valueDate="18:30:00"/><column name="fee" valueNumeric="8"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

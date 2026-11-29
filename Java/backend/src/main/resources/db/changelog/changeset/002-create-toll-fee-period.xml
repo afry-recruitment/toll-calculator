@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="2-create-toll-fee-period" author="Viggo Ahl">
+        <validCheckSum>9:cbd510453ca1a7c1342730a42626a5db</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="2-create-toll-fee-period" author="toll-calculator" changeLogFile="db/changelog/db.changelog-master.yaml"/></not>
+            <not><tableExists tableName="toll_fee_period"/></not>
+        </preConditions>
+        <createTable tableName="toll_fee_period">
+            <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="start_time" type="TIME(6)"><constraints nullable="false"/></column>
+            <column name="stop_time" type="TIME(6)"><constraints nullable="false"/></column>
+            <column name="fee" type="INT"><constraints nullable="false"/></column>
+        </createTable>
+        <sql dbms="h2">
+            ALTER TABLE toll_fee_period ALTER COLUMN start_time TIME(6);
+            ALTER TABLE toll_fee_period ALTER COLUMN stop_time TIME(6);
+        </sql>
+    </changeSet>
+</databaseChangeLog>

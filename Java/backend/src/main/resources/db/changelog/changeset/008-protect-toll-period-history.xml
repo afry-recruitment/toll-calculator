@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="8-protect-toll-period-history" author="Viggo Ahl">
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="8-protect-toll-period-history" author="toll-calculator" changeLogFile="db/changelog/db.changelog-master.yaml"/></not>
+        </preConditions>
+        <sql>CREATE TRIGGER protect_toll_period_history
+            BEFORE UPDATE, DELETE ON toll_fee_period
+            FOR EACH ROW CALL "se.toolcalculator.persistence.TollFeePeriodGuard"</sql>
+    </changeSet>
+</databaseChangeLog>

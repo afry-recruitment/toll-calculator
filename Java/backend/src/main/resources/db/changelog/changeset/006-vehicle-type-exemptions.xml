@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="6-vehicle-type-exemptions" author="Viggo Ahl">
+        <validCheckSum>9:0ba0bd0c10e5b0fa1a73c5984ae4a74a</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="6-vehicle-type-exemptions" author="toll-calculator" changeLogFile="db/changelog/db.changelog-master.yaml"/></not>
+        </preConditions>
+        <createTable tableName="vehicle_type_exemption">
+            <column name="vehicle_type" type="VARCHAR(20)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="toll_free" type="BOOLEAN"><constraints nullable="false"/></column>
+        </createTable>
+        <insert tableName="vehicle_type_exemption"><column name="vehicle_type" value="CAR"/><column name="toll_free" valueBoolean="false"/></insert>
+        <insert tableName="vehicle_type_exemption"><column name="vehicle_type" value="MOTORBIKE"/><column name="toll_free" valueBoolean="true"/></insert>
+        <insert tableName="vehicle_type_exemption"><column name="vehicle_type" value="TRACTOR"/><column name="toll_free" valueBoolean="true"/></insert>
+        <insert tableName="vehicle_type_exemption"><column name="vehicle_type" value="EMERGENCY"/><column name="toll_free" valueBoolean="true"/></insert>
+        <insert tableName="vehicle_type_exemption"><column name="vehicle_type" value="DIPLOMAT"/><column name="toll_free" valueBoolean="true"/></insert>
+        <insert tableName="vehicle_type_exemption"><column name="vehicle_type" value="FOREIGN"/><column name="toll_free" valueBoolean="true"/></insert>
+        <insert tableName="vehicle_type_exemption"><column name="vehicle_type" value="MILITARY"/><column name="toll_free" valueBoolean="true"/></insert>
+    </changeSet>
+</databaseChangeLog>

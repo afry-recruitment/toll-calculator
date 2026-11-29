@@ -1,0 +1,446 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #17212b;
+  background: #f3f6f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 7px;
+  padding: 0 16px;
+  color: #fff;
+  background: #155e75;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+button:hover {
+  background: #0e4b60;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #bdc9d1;
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: #17212b;
+  background: #fff;
+}
+
+input:focus,
+select:focus,
+button:focus-visible {
+  outline: 3px solid #71c6d6;
+  outline-offset: 2px;
+}
+
+label {
+  display: grid;
+  gap: 7px;
+  color: #354653;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.app-shell {
+  width: min(1120px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 32px 0 64px;
+}
+
+.page-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 38px;
+  border-bottom: 1px solid #d5dfe5;
+}
+
+.page-header h1 {
+  margin: 4px 0 22px;
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
+}
+
+.eyebrow {
+  margin: 0;
+  color: #52717d;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-button {
+  min-height: 44px;
+  border-radius: 7px 7px 0 0;
+  color: #40545f;
+  background: transparent;
+}
+
+.nav-button:hover,
+.nav-button.active {
+  color: #07566d;
+  background: #dceff2;
+}
+
+.section-heading {
+  margin-bottom: 22px;
+}
+
+.section-heading h2 {
+  margin: 6px 0;
+  font-size: 1.65rem;
+}
+
+.section-heading > p:last-child,
+.card-heading p,
+.hint {
+  color: #61727d;
+}
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid #d5dfe5;
+}
+
+.admin-tab {
+  border-radius: 7px 7px 0 0;
+  color: #40545f;
+  background: transparent;
+}
+
+.admin-tab:hover,
+.admin-tab.active {
+  color: #07566d;
+  background: #dceff2;
+}
+
+.exemption-checkbox {
+  width: 20px;
+  min-height: 20px;
+  accent-color: #155e75;
+}
+
+.card {
+  margin: 18px 0;
+  padding: 22px;
+  border: 1px solid #dce4e9;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(22 46 58 / 4%);
+}
+
+.card h3,
+.passage-heading h3 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.card-heading,
+.passage-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.card-heading p {
+  margin: 6px 0 0;
+}
+
+.inline-form {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+}
+
+.inline-form label {
+  width: min(280px, 100%);
+}
+
+.secondary-button {
+  color: #155e75;
+  border: 1px solid #a9c5cd;
+  background: #eff8fa;
+}
+
+.secondary-button:hover {
+  color: #fff;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px;
+  border-bottom: 1px solid #e4eaee;
+  text-align: left;
+}
+
+th {
+  color: #526671;
+  font-size: 0.82rem;
+}
+
+td input[type="time"] {
+  min-width: 130px;
+}
+
+td input[type="number"] {
+  min-width: 110px;
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+.actions button {
+  margin: 3px;
+}
+
+.text-button {
+  min-height: 34px;
+  padding: 0 8px;
+  color: #155e75;
+  background: transparent;
+}
+
+.text-button:hover {
+  color: #0e4b60;
+  background: #edf5f7;
+}
+
+.danger-text {
+  color: #a33b37;
+}
+
+.danger-text:hover {
+  color: #7d2724;
+  background: #fff0ef;
+}
+
+.hint {
+  margin: 13px 0 0;
+  font-size: 0.86rem;
+}
+
+.vehicle-form {
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.vehicle-form label:first-child {
+  width: min(250px, 100%);
+}
+
+.vehicle-list {
+  border-top: 1px solid #e4eaee;
+}
+
+.vehicle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-bottom: 1px solid #e4eaee;
+}
+
+.empty-state {
+  padding: 16px 10px;
+  color: #687984;
+}
+
+.notice {
+  margin: 14px 0;
+  padding: 12px 15px;
+  border-radius: 7px;
+}
+
+.notice.error {
+  color: #7c2925;
+  border: 1px solid #efc3bf;
+  background: #fff2f0;
+}
+
+.notice.success {
+  color: #1b6542;
+  border: 1px solid #bce0ce;
+  background: #effaf4;
+}
+
+.simulation-form {
+  display: grid;
+  gap: 24px;
+}
+
+.vehicle-selector label {
+  width: min(420px, 100%);
+}
+
+.passage-heading {
+  margin: 0;
+}
+
+.month-selector {
+  max-width: 220px;
+}
+
+.passage-table tbody th,
+.passage-table tbody td {
+  padding: 2.5px 10px;
+}
+
+.passage-table .actions button {
+  min-height: 0;
+  margin: 0;
+  line-height: inherit;
+}
+
+.daily-total {
+  background: #eff9fa;
+  font-weight: 650;
+}
+
+dialog {
+  width: min(440px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid #dce4e9;
+  border-radius: 10px;
+  color: #17212b;
+  box-shadow: 0 8px 32px rgb(22 46 58 / 20%);
+}
+
+dialog::backdrop {
+  background: rgb(23 33 43 / 45%);
+}
+
+.passage-dialog {
+  display: grid;
+  gap: 20px;
+}
+
+.passage-dialog h3,
+.passage-dialog .notice {
+  margin: 0;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.total-panel {
+  display: grid;
+  gap: 5px;
+  padding: 20px;
+  border: 1px solid #b9dbe1;
+  border-radius: 8px;
+  background: #eff9fa;
+}
+
+.total-panel p,
+.total-panel span {
+  margin: 0;
+  color: #526671;
+}
+
+.total-panel strong {
+  color: #07566d;
+  font-size: 2rem;
+}
+
+.empty-prompt {
+  max-width: 680px;
+}
+
+@media (max-width: 700px) {
+  .app-shell {
+    width: min(100% - 24px, 1120px);
+    padding-top: 20px;
+  }
+
+  .page-header {
+    align-items: start;
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 26px;
+  }
+
+  .page-header h1 {
+    margin-bottom: 16px;
+  }
+
+  nav {
+    width: 100%;
+  }
+
+  .nav-button {
+    flex: 1;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .inline-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .inline-form label,
+  .vehicle-form label:first-child {
+    width: 100%;
+  }
+
+  .card-heading,
+  .passage-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  th,
+  td {
+    padding: 7px;
+  }
+}

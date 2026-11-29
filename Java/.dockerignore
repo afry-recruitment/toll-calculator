@@ -1,0 +1,6 @@
+**/target/
+!backend/target/
+!backend/target/toll-calculator-backend.jar
+**/node_modules/
+**/.git/
+.idea/
