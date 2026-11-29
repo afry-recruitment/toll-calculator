@@ -9,11 +9,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
-import se.toolcalculator.persistence.RegisteredVehicleRepository;
-import se.toolcalculator.persistence.entity.TollFeePeriod;
-import se.toolcalculator.persistence.TollFeePeriodRepository;
-import se.toolcalculator.persistence.entity.TollSettings;
-import se.toolcalculator.persistence.TollSettingsRepository;
+import se.toolcalculator.repository.RegisteredVehicleRepository;
+import se.toolcalculator.repository.entity.TollFeePeriod;
+import se.toolcalculator.repository.TollFeePeriodRepository;
+import se.toolcalculator.repository.entity.TollSettings;
+import se.toolcalculator.repository.TollSettingsRepository;
 
 import java.time.LocalTime;
 import java.time.Instant;

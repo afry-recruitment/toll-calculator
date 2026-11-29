@@ -118,6 +118,32 @@ class TollCalculatorTest {
     }
 
     @Test
+    void tollFreePassageBeforeChargingDoesNotStartAnInterval() {
+        assertEquals(13, dailyFee(
+                date(2024, 2, 6, 5, 30),
+                date(2024, 2, 6, 6, 0),
+                date(2024, 2, 6, 6, 45)));
+    }
+
+    @Test
+    void tollFreePassageDoesNotRestartAnInterval() {
+        Date first = date(2024, 2, 6, 6, 0);
+        Date free = date(2024, 2, 6, 7, 1);
+        Date second = date(2024, 2, 6, 7, 30);
+        Date third = date(2024, 2, 6, 8, 15);
+        assertEquals(18, calculator.getTollFee(60,
+                passage -> passage.equals(free) ? 0 : passage.equals(first) ? 5 : passage.equals(second) ? 8 : 13,
+                third, free, second, first));
+    }
+
+    @Test
+    void returnsZeroWhenAllPassagesAreTollFree() {
+        assertEquals(0, dailyFee(
+                date(2024, 2, 6, 5, 0),
+                date(2024, 2, 6, 5, 30)));
+    }
+
+    @Test
     void ordersPassesBeforeCalculatingIntervals() {
         assertEquals(18, dailyFee(
                 date(2024, 2, 6, 7, 0),

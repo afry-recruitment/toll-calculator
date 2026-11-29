@@ -10,7 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
-import se.toolcalculator.persistence.RegisteredVehicleRepository;
+import se.toolcalculator.repository.RegisteredVehicleRepository;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -138,6 +138,31 @@ class VehiclePassageControllerTest {
                 .andExpect(status().isBadRequest());
         mockMvc.perform(get("/api/vehicles/{id}/passages/summary", 999999).param("month", "2024-02"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void freePassageDoesNotStartIntervalInSummaryOrSimulation() throws Exception {
+        long vehicle = register("ABC123");
+        addPassage(vehicle, "2024-02-06T05:30");
+        addPassage(vehicle, "2024-02-06T06:00");
+        addPassage(vehicle, "2024-02-06T06:45");
+
+        mockMvc.perform(get("/api/vehicles/{id}/passages/summary", vehicle).param("month", "2024-02"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalFee").value(13))
+                .andExpect(jsonPath("$.days[0].totalFee").value(13))
+                .andExpect(jsonPath("$.days[0].passages.length()").value(3))
+                .andExpect(jsonPath("$.days[0].passages[0].fee").value(0))
+                .andExpect(jsonPath("$.days[0].passages[1].fee").value(8))
+                .andExpect(jsonPath("$.days[0].passages[2].fee").value(13));
+
+        mockMvc.perform(post("/api/traffic-simulation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"registrationNumber":"ABC123","passageTimes":["2024-02-06T05:30","2024-02-06T06:00","2024-02-06T06:45"]}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalFee").value(13));
     }
 
     private long register(String registration) throws Exception {

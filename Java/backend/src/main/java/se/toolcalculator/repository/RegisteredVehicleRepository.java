@@ -1,7 +1,7 @@
-package se.toolcalculator.persistence;
+package se.toolcalculator.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import se.toolcalculator.persistence.entity.RegisteredVehicle;
+import se.toolcalculator.repository.entity.RegisteredVehicle;
 
 import java.util.Optional;
 

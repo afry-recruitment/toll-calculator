@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import se.toolcalculator.persistence.entity.RegisteredVehicle;
-import se.toolcalculator.persistence.RegisteredVehicleRepository;
-import se.toolcalculator.persistence.entity.VehiclePassage;
-import se.toolcalculator.persistence.VehiclePassageRepository;
+import se.toolcalculator.repository.entity.RegisteredVehicle;
+import se.toolcalculator.repository.RegisteredVehicleRepository;
+import se.toolcalculator.repository.entity.VehiclePassage;
+import se.toolcalculator.repository.VehiclePassageRepository;
 import se.toolcalculator.service.TrafficSimulationService;
 import se.toolcalculator.service.TrafficSimulationService.Calculation;
 

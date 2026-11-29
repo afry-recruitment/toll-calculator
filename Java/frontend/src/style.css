@@ -327,7 +327,8 @@ td input[type="number"] {
 
 .passage-table tbody th,
 .passage-table tbody td {
-  padding: 2.5px 10px;
+  padding: 2px 10px;
+  line-height: 1.25;
 }
 
 .passage-table .actions button {

@@ -1,7 +1,8 @@
-package se.toolcalculator.persistence;
+package se.toolcalculator.repository;
 
 import liquibase.integration.spring.SpringLiquibase;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.dao.DataAccessException;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -9,6 +10,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import se.toolcalculator.domain.TollFeePeriodRule;
 
 import javax.sql.DataSource;
+import java.nio.file.Path;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -137,7 +139,7 @@ class LiquibaseMigrationTest {
     }
 
     @Test
-    void upgradesCompletedYamlHistoryWithoutReapplyingChangesOrLosingData() throws Exception {
+    void adoptsCompletedYamlFixtureWithoutReapplyingChangesOrLosingData() throws Exception {
         DataSource dataSource = newDatabase();
         migrateLegacy(dataSource);
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
@@ -176,6 +178,22 @@ class LiquibaseMigrationTest {
         assertEquals(35, jdbc.queryForObject("SELECT max_daily_fee FROM toll_settings WHERE id = 1", Integer.class));
         assertEquals(9, jdbc.queryForObject("SELECT COUNT(*) FROM toll_fee_period", Integer.class));
         assertThrows(DataAccessException.class, () -> jdbc.update("DELETE FROM toll_fee_period WHERE start_time = '06:00'"));
+    }
+
+    @Test
+    void reopensFileDatabaseWithRepositoryTrigger(@TempDir Path tempDir) throws Exception {
+        String url = "jdbc:h2:file:" + tempDir.resolve("toll-calculator").toAbsolutePath();
+        DataSource dataSource = new DriverManagerDataSource(url, "sa", "");
+        migrate(dataSource);
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        jdbc.update("INSERT INTO registered_vehicle (registration_number, vehicle_type) VALUES ('ABC123', 'CAR')");
+
+        DataSource reopened = new DriverManagerDataSource(url, "sa", "");
+        migrate(reopened);
+        JdbcTemplate reopenedJdbc = new JdbcTemplate(reopened);
+        assertEquals(1, reopenedJdbc.queryForObject("SELECT COUNT(*) FROM registered_vehicle WHERE registration_number = 'ABC123'", Integer.class));
+        assertThrows(DataAccessException.class,
+                () -> reopenedJdbc.update("DELETE FROM toll_fee_period WHERE start_time = '06:00'"));
     }
 
     private static DataSource newDatabase() {

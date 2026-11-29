@@ -1,4 +1,4 @@
-package se.toolcalculator.persistence.entity;
+package se.toolcalculator.repository.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

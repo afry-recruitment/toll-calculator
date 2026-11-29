@@ -170,6 +170,7 @@ databaseChangeLog:
               INSERT INTO vehicle_exemption_history (vehicle_type, valid_from, toll_free)
                 SELECT vehicle_type, TIMESTAMP WITH TIME ZONE '1900-01-01 00:00:00+00', toll_free FROM vehicle_type_exemption;
               CREATE INDEX idx_exemption_history ON vehicle_exemption_history (vehicle_type, valid_from);
+  # Test fixture adapted to the current trigger class; not a byte-for-byte historical changelog.
   - changeSet:
       id: 8-protect-toll-period-history
       author: toll-calculator
@@ -178,4 +179,4 @@ databaseChangeLog:
             sql: |
               CREATE TRIGGER protect_toll_period_history
               BEFORE UPDATE, DELETE ON toll_fee_period
-              FOR EACH ROW CALL "se.toolcalculator.persistence.TollFeePeriodGuard"
+              FOR EACH ROW CALL "se.toolcalculator.repository.TollFeePeriodGuard"

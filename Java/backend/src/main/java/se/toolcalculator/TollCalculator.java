@@ -33,16 +33,19 @@ public class TollCalculator {
         Arrays.sort(sortedDates);
 
         int totalFee = 0;
-        Date intervalStart = sortedDates[0];
+        Date intervalStart = null;
         int intervalFee = 0;
 
         for (Date date : sortedDates) {
-            if (date.getTime() - intervalStart.getTime() > HOURS.toMillis(1)) {
+            int fee = feeForPassage.applyAsInt(date);
+            if (fee == 0) continue;
+
+            if (intervalStart == null || date.getTime() - intervalStart.getTime() > HOURS.toMillis(1)) {
                 totalFee += intervalFee;
                 intervalStart = date;
                 intervalFee = 0;
             }
-            intervalFee = Math.max(intervalFee, feeForPassage.applyAsInt(date));
+            intervalFee = Math.max(intervalFee, fee);
         }
 
         return Math.min(totalFee + intervalFee, maxDailyFee);

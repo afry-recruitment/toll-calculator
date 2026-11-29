@@ -298,7 +298,7 @@ function AdminPage() {
           </div>
         </div>
         <div className="table-scroll">
-          <table className="passage-table">
+          <table>
             <thead><tr><th>Fordonstyp</th><th>Avgiftsbefriad</th></tr></thead>
             <tbody>
               {vehicleTypes.map(([type, label]) => {
@@ -517,6 +517,13 @@ function SimulationPage() {
 
           {shownVehicleId && (
             <>
+              {result && (
+                <section className="total-panel" role="status">
+                  <p>Summa för {result.month}</p>
+                  <strong>{result.totalFee} kr</strong>
+                  <span>Den ordinarie avgiften visas per passage. Dagssumman kan vara lägre på grund av entimmesregeln och dagstaket.</span>
+                </section>
+              )}
               <div className="passage-heading">
                 <h3>Passager</h3>
                 <button type="button" className="secondary-button" disabled={loading || saving}
@@ -532,36 +539,29 @@ function SimulationPage() {
               {!validMonth && <p className="notice error" role="alert">Ange en giltig månad från 1900 i formatet ÅÅÅÅ-MM.</p>}
               {loading && <p role="status">Beräknar avgifter…</p>}
               {result && (
-                <>
-              <div className="table-scroll">
-                <table>
-                  <thead><tr><th>Datum (ÅÅÅÅ-MM-DD hh:mm)</th><th>Ordinarie avgift</th><th aria-label="Åtgärder" /></tr></thead>
-                  {result.days.map((day) => (
-                    <tbody key={day.date}>
-                    {day.passages.map((passage) => (
-                      <tr key={passage.id}>
-                        <td>{formatPassageTime(passage.passageTime)}</td>
-                        <td>{passage.fee} kr</td>
-                        <td className="actions">
-                          <button type="button" className="text-button danger-text" disabled={loading}
-                            onClick={() => deletePassage(passage.id)}>Ta bort</button>
-                        </td>
-                      </tr>
+                <div className="table-scroll">
+                  <table className="passage-table">
+                    <thead><tr><th>Datum (ÅÅÅÅ-MM-DD hh:mm)</th><th>Ordinarie avgift</th><th aria-label="Åtgärder" /></tr></thead>
+                    {result.days.map((day) => (
+                      <tbody key={day.date}>
+                        {day.passages.map((passage) => (
+                          <tr key={passage.id}>
+                            <td>{formatPassageTime(passage.passageTime)}</td>
+                            <td>{passage.fee} kr</td>
+                            <td className="actions">
+                              <button type="button" className="text-button danger-text" disabled={loading}
+                                onClick={() => deletePassage(passage.id)}>Ta bort</button>
+                            </td>
+                          </tr>
+                        ))}
+                        <tr className="daily-total"><th scope="row">Summa {day.date}</th><td>{day.totalFee} kr</td><td /></tr>
+                      </tbody>
                     ))}
-                    <tr className="daily-total"><th scope="row">Summa {day.date}</th><td>{day.totalFee} kr</td><td /></tr>
-                  </tbody>
-                  ))}
-                  {result.days.length === 0 && (
-                    <tbody><tr><td colSpan="3" className="empty-state">Inga passager för fordonet den här månaden.</td></tr></tbody>
-                  )}
-                </table>
-              </div>
-                <section className="total-panel" role="status">
-                  <p>Summa för {result.month}</p>
-                  <strong>{result.totalFee} kr</strong>
-                  <span>Den ordinarie avgiften visas per passage. Dagssumman kan vara lägre på grund av entimmesregeln och dagstaket.</span>
-                </section>
-                </>
+                    {result.days.length === 0 && (
+                      <tbody><tr><td colSpan="3" className="empty-state">Inga passager för fordonet den här månaden.</td></tr></tbody>
+                    )}
+                  </table>
+                </div>
               )}
             </>
           )}

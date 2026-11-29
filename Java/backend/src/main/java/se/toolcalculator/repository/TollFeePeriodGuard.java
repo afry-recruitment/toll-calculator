@@ -1,4 +1,4 @@
-package se.toolcalculator.persistence;
+package se.toolcalculator.repository;
 
 import org.h2.api.Trigger;
 

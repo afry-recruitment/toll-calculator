@@ -1,7 +1,7 @@
-package se.toolcalculator.persistence;
+package se.toolcalculator.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import se.toolcalculator.persistence.entity.TollSettings;
+import se.toolcalculator.repository.entity.TollSettings;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import java.util.Optional;

@@ -8,6 +8,6 @@
         </preConditions>
         <sql>CREATE TRIGGER protect_toll_period_history
             BEFORE UPDATE, DELETE ON toll_fee_period
-            FOR EACH ROW CALL "se.toolcalculator.persistence.TollFeePeriodGuard"</sql>
+            FOR EACH ROW CALL "se.toolcalculator.repository.TollFeePeriodGuard"</sql>
     </changeSet>
 </databaseChangeLog>

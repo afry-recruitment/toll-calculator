@@ -14,9 +14,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import se.toolcalculator.domain.VehicleType;
-import se.toolcalculator.persistence.entity.RegisteredVehicle;
-import se.toolcalculator.persistence.entity.TollFeePeriod;
-import se.toolcalculator.persistence.entity.VehicleTypeExemption;
+import se.toolcalculator.repository.entity.RegisteredVehicle;
+import se.toolcalculator.repository.entity.TollFeePeriod;
+import se.toolcalculator.repository.entity.VehicleTypeExemption;
 import se.toolcalculator.service.TollAdministrationService;
 
 import java.time.LocalTime;

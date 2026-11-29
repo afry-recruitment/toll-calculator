@@ -4,12 +4,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import se.toolcalculator.TollCalculator;
 import org.springframework.transaction.annotation.Transactional;
-import se.toolcalculator.persistence.entity.RegisteredVehicle;
-import se.toolcalculator.persistence.RegisteredVehicleRepository;
-import se.toolcalculator.persistence.TollFeePeriodRepository;
-import se.toolcalculator.persistence.entity.TollFeePeriod;
-import se.toolcalculator.persistence.TollDailyLimitHistoryRepository;
-import se.toolcalculator.persistence.VehicleExemptionHistoryRepository;
+import se.toolcalculator.repository.entity.RegisteredVehicle;
+import se.toolcalculator.repository.RegisteredVehicleRepository;
+import se.toolcalculator.repository.TollFeePeriodRepository;
+import se.toolcalculator.repository.entity.TollFeePeriod;
+import se.toolcalculator.repository.TollDailyLimitHistoryRepository;
+import se.toolcalculator.repository.VehicleExemptionHistoryRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
