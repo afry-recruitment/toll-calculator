@@ -17,7 +17,11 @@ This is the current draft of requirements:
 * A vehicle should only be charged once an hour
   * In the case of multiple fees in the same hour period, the highest one applies.
 * Some vehicle types are fee-free
-* Weekends and holidays are fee-free
+* Weekends, public holidays, the day before a public holiday, and July are fee-free
+
+The Java calculator determines Swedish public holidays from the supplied date's
+year, including Easter, Midsummer Day, and All Saints' Day. It does not keep a
+year-specific list of calendar dates.
 
 ## Your assignment
 The last city-developer quit recently, claiming that this solution is production-ready. 
@@ -30,4 +34,3 @@ You can make any modifications or suggestions for modifications that you see fit
 
 ## Help I dont know C# or Java
 No worries! We accept submissions in other languages as well, why not try it in Go or nodejs.
-

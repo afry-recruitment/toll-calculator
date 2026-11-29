@@ -1,0 +1,28 @@
+name: toll-calculator
+
+services:
+  backend:
+    image: toll-calculator-backend:local
+    build:
+      context: ..
+      dockerfile: build_script/Dockerfile.backend
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Stockholm
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/toll-calculator;DB_CLOSE_ON_EXIT=FALSE
+    volumes:
+      - h2-data:/data
+    ports:
+      - "127.0.0.1:8081:8080"
+
+  frontend:
+    image: toll-calculator-frontend:local
+    build:
+      context: ..
+      dockerfile: build_script/Dockerfile.frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5173:80"
+
+volumes:
+  h2-data:

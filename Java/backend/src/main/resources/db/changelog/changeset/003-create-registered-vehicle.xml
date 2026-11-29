@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+    <changeSet id="3-create-registered-vehicle" author="Viggo Ahl">
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="3-create-registered-vehicle" author="toll-calculator" changeLogFile="db/changelog/db.changelog-master.yaml"/></not>
+            <not><tableExists tableName="registered_vehicle"/></not>
+        </preConditions>
+        <createTable tableName="registered_vehicle">
+            <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="registration_number" type="VARCHAR(12)"><constraints nullable="false" unique="true"/></column>
+            <column name="vehicle_type" type="VARCHAR(20)"><constraints nullable="false"/></column>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>
