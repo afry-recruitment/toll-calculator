@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="../.gitignore" />
+    <File Path="../LICENSE" />
+    <File Path="global.json" />
+    <File Path="../README.md" />
+  </Folder>
+  <Project Path="Tolling.Tests/Tolling.Tests.csproj" />
+  <Project Path="Tolling/Tolling.csproj" />
+</Solution>
