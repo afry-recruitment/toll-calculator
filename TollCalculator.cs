@@ -49,10 +49,10 @@ namespace TollFeeCalculator
         }
 
         /// <summary>
-        /// Check if the vehicle is tollfree ot not.
+        /// Simple check if the vehicle is tollfree or not. 
         /// </summary>
         /// <param name="vehicle">The vehicle</param>
-        /// <returns>True if the vehicle is in the TollFreeVehicles enum, otherwise False.</returns>
+        /// <returns>True IF the vehicle is tollfree (is mentioned in the `TollFreeVehicles` enum).</returns>
         private bool IsTollFreeVehicle(Vehicle vehicle)
         {
             return vehicle != null && Enum.TryParse<TollFreeVehicles>(vehicle.GetVehicleType(), out var _);  //Just binds the value to something. As long as the value can be set, it is in the enum list.
@@ -81,25 +81,31 @@ namespace TollFeeCalculator
             int hour = date.Hour;
             int minute = date.Minute;
 
-            if (hour == 6 && minute >= 0 && minute <= 29) return 8;
-            else if (hour == 6 && minute >= 30 && minute <= 59) return 13;
-            else if (hour == 7 && minute >= 0 && minute <= 59) return 18;
-            else if (hour == 8 && minute >= 0 && minute <= 29) return 13;
-            else if (hour >= 8 && hour <= 14) return 8;
-            else if (hour == 15 && minute >= 0 && minute <= 29) return 13;
+            if (hour == 6 && minute <= 29) return 8;
+            else if (hour == 6  && minute >= 30) return 13;
+            else if (hour == 7) return 18;
+            else if (hour == 8  && minute <= 29) return 13;
+            else if (hour >= 8  && hour <= 14) return 8;
+            else if (hour == 15 && minute <= 29) return 13;
             else if (hour >= 15 && hour <= 16) return 18;
-            else if (hour == 17 && minute >= 0 && minute <= 59) return 13;
-            else if (hour == 18 && minute >= 0 && minute <= 29) return 8;
+            else if (hour == 17) return 13;
+            else if (hour == 18 && minute <= 29) return 8;
             else return 0;
         }
-
+        /// <summary>
+        /// Check if the specific date is tollfree
+        /// </summary>
+        /// <param name="date">Specific date</param>
+        /// <returns>True IF the date is tollfree.</returns>
         private bool IsTollFreeDate(DateTime date)
         {
              return date.DayOfWeek == DayOfWeek.Saturday || 
                     date.DayOfWeek == DayOfWeek.Sunday ||
                     _holidays.Any(d => DateOnly.FromDateTime(date) == d.Date);
         }
-
+        /// <summary>
+        /// List of vehicles that are tollfree.
+        /// </summary>
         private enum TollFreeVehicles
         {
             Motorbike = 0,
@@ -109,6 +115,5 @@ namespace TollFeeCalculator
             Foreign = 4,
             Military = 5
         }
-
     }
 }

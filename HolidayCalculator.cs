@@ -18,7 +18,7 @@ namespace TollFeeCalculator
             }
             catch (Exception e) // Mostly if there would be any error regarding HTTP connection to API.
             {
-                Console.WriteLine($"Error: {e}");
+                Console.WriteLine($"Error regarding API for getting holidays: {e}");
             }
 
             return GetSwedishHolidaysFallback(year);
