@@ -1,17 +1,29 @@
-﻿using System;
-using System.Globalization;
 
 namespace TollFeeCalculator
 {
     public class TollCalculator
     {
+        private Holiday[] _holidays { get; set; }
+
         /// <summary> Calculate the total toll fee for one day </summary>
         /// <param name="vehicle"> The vehicle </param>
         /// <param name="dates"> Date and time of all passes on one day </param>
         /// <returns> The total toll fee for that day </returns>
+        
+        public TollCalculator()
+        {
+            _holidays = HolidayCalculator.GetHolidaysAsync().Result;
+        }
         public int GetTollFee(Vehicle vehicle, DateTime[] dates)
         {
+            dates = dates.Order().ToArray();
             DateTime intervalStart = dates[0];
+            if(_holidays.Any(d => DateOnly.FromDateTime(intervalStart) == d.Date)) return 0;
+
+            //Attempts to get the holidays for the year and checking if today is one of those days. This is not made asynchronously, mostly because it is the only async call we will be doing.
+            
+            
+
             int totalFee = 0;
             foreach (DateTime date in dates)
             {
@@ -36,18 +48,32 @@ namespace TollFeeCalculator
             return totalFee;
         }
 
+        /// <summary>
+        /// Check if the vehicle is tollfree ot not.
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <returns>True if the vehicle is in the TollFreeVehicles enum, otherwise False.</returns>
         private bool IsTollFreeVehicle(Vehicle vehicle)
         {
-            if (vehicle == null) return false;
-            String vehicleType = vehicle.GetVehicleType();
-            return vehicleType.Equals(TollFreeVehicles.Motorbike.ToString()) ||
-                vehicleType.Equals(TollFreeVehicles.Tractor.ToString()) ||
-                vehicleType.Equals(TollFreeVehicles.Emergency.ToString()) ||
-                vehicleType.Equals(TollFreeVehicles.Diplomat.ToString()) ||
-                vehicleType.Equals(TollFreeVehicles.Foreign.ToString()) ||
-                vehicleType.Equals(TollFreeVehicles.Military.ToString());
+            return vehicle != null && Enum.TryParse<TollFreeVehicles>(vehicle.GetVehicleType(), out var _);  //Just binds the value to something. As long as the value can be set, it is in the enum list.
         }
 
+        /// <summary>
+        /// Returns specific toll fee for time and date.
+        /// </summary>
+        /// <param name="date">The date in focus</param>
+        /// <param name="vehicle">The vehicle in focus</param>
+        /// <returns>
+        /// Between 06:00 - 06:30 ->  8 <br/>
+        /// Between 06:30 - 07:00 -> 13 <br/>
+        /// Between 07:00 - 08:00 -> 18 <br/>
+        /// Between 08:00 - 08:30 -> 13 <br/>
+        /// Between 08:30 - 15:00 ->  8 <br/>
+        /// Between 15:00 - 15:30 -> 13 <br/>
+        /// Between 15:30 - 17:00 -> 18 <br/>
+        /// Between 17:00 - 18:00 -> 13 <br/>
+        /// Between 18:00 - 18:30 ->  8 <br/>
+        /// </returns>
         private int GetTollFee(DateTime date, Vehicle vehicle)
         {
             if (IsTollFreeDate(date) || IsTollFreeVehicle(vehicle)) return 0;
@@ -59,9 +85,9 @@ namespace TollFeeCalculator
             else if (hour == 6 && minute >= 30 && minute <= 59) return 13;
             else if (hour == 7 && minute >= 0 && minute <= 59) return 18;
             else if (hour == 8 && minute >= 0 && minute <= 29) return 13;
-            else if (hour >= 8 && hour <= 14 && minute >= 30 && minute <= 59) return 8;
+            else if (hour >= 8 && hour <= 14) return 8;
             else if (hour == 15 && minute >= 0 && minute <= 29) return 13;
-            else if (hour == 15 && minute >= 0 || hour == 16 && minute <= 59) return 18;
+            else if (hour >= 15 && hour <= 16) return 18;
             else if (hour == 17 && minute >= 0 && minute <= 59) return 13;
             else if (hour == 18 && minute >= 0 && minute <= 29) return 8;
             else return 0;
@@ -69,27 +95,9 @@ namespace TollFeeCalculator
 
         private bool IsTollFreeDate(DateTime date)
         {
-            int year = date.Year;
-            int month = date.Month;
-            int day = date.Day;
-
-            if (date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday) return true;
-
-            if (year == 2013)
-            {
-                if (month == 1 && day == 1 ||
-                    month == 3 && (day == 28 || day == 29) ||
-                    month == 4 && (day == 1 || day == 30) ||
-                    month == 5 && (day == 1 || day == 8 || day == 9) ||
-                    month == 6 && (day == 5 || day == 6 || day == 21) ||
-                    month == 7 ||
-                    month == 11 && day == 1 ||
-                    month == 12 && (day == 24 || day == 25 || day == 26 || day == 31))
-                {
-                    return true;
-                }
-            }
-            return false;
+             return date.DayOfWeek == DayOfWeek.Saturday || 
+                    date.DayOfWeek == DayOfWeek.Sunday ||
+                    _holidays.Any(d => DateOnly.FromDateTime(date) == d.Date);
         }
 
         private enum TollFreeVehicles
@@ -101,5 +109,6 @@ namespace TollFeeCalculator
             Foreign = 4,
             Military = 5
         }
+
     }
 }
