@@ -4,10 +4,14 @@ namespace TollFeeCalculator
 {
     public static class HolidayCalculator
     {
-     public static async Task<Holiday[]> GetHolidaysAsync()
+    /// <summary>
+    /// Gathers the holidays from Nager.Date API. (https://nagerholidays.com/)<br/>
+    /// If there would be any problems with the API, then we have a backup calculator for holidays based on the setup Sweden has since 2005 and forward.
+    /// </summary>
+    /// <param name="year"></param>
+    /// <returns></returns>
+     public static async Task<Holiday[]> GetHolidaysAsync(int year)
         {
-            int year = DateTime.Now.Year;
-
             try
             {
                 using var httpClient = new HttpClient();
@@ -51,7 +55,13 @@ namespace TollFeeCalculator
             ];
         }
 
-        // Anonymous Gregorian algorithm (Meeus/Jones/Butcher) for calculating Easter Sunday.
+        //  
+        /// <summary>
+        /// Anonymous Gregorian algorithm (Meeus/Jones/Butcher) for calculating Easter Sunday.<br/> <br/>
+        /// <i>Purely AI-generated function, I had to get this explained to me at least 3 times and make sure that it works as intended.</i>
+        /// </summary>
+        /// <param name="year"></param>
+        /// <returns></returns>
         private static DateOnly GetEasterSunday(int year)
         {
             int a = year % 19;

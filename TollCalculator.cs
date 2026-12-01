@@ -4,7 +4,7 @@ namespace TollFeeCalculator
     public class TollCalculator
     {
         private Holiday[] _holidays { get; set; }
-
+        private int _currentYear { get;set; }
         /// <summary> Calculate the total toll fee for one day </summary>
         /// <param name="vehicle"> The vehicle </param>
         /// <param name="dates"> Date and time of all passes on one day </param>
@@ -12,17 +12,21 @@ namespace TollFeeCalculator
         
         public TollCalculator()
         {
-            _holidays = HolidayCalculator.GetHolidaysAsync().Result;
+            _currentYear = DateTime.Now.Year;
+            _holidays = HolidayCalculator.GetHolidaysAsync(_currentYear).Result;
         }
         public int GetTollFee(Vehicle vehicle, DateTime[] dates)
         {
+            //Depending on if the function is "up and running" constantly, there will be a check and an update of the holidays if needed.
+            if(DateTime.Now.Year != _currentYear)
+            {
+                _currentYear = DateTime.Now.Year;
+                _holidays = HolidayCalculator.GetHolidaysAsync(_currentYear).Result;
+            }
+
             dates = dates.Order().ToArray();
             DateTime intervalStart = dates[0];
             if(_holidays.Any(d => DateOnly.FromDateTime(intervalStart) == d.Date)) return 0;
-
-            //Attempts to get the holidays for the year and checking if today is one of those days. This is not made asynchronously, mostly because it is the only async call we will be doing.
-            
-            
 
             int totalFee = 0;
             foreach (DateTime date in dates)
