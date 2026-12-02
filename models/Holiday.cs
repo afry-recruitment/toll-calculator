@@ -1,1 +1,4 @@
-public record Holiday(DateOnly Date);
+namespace TollFeeCalculator
+{
+    public record Holiday(DateOnly Date);
+}

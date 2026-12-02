@@ -1,7 +1,8 @@
 ﻿namespace TollFeeCalculator
 {
-    public interface Vehicle
+    public interface IVehicle
     {
+        bool IsTollFree { get; }
         string GetVehicleType();
     }
 }

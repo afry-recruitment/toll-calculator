@@ -4,25 +4,26 @@ namespace TollFeeCalculator
 {
     public static class HolidayCalculator
     {
-    /// <summary>
-    /// Gathers the holidays from Nager.Date API. (https://nagerholidays.com/)<br/>
-    /// If there would be any problems with the API, then we have a backup calculator for holidays based on the setup Sweden has since 2005 and forward.
-    /// </summary>
-    /// <param name="year"></param>
-    /// <returns></returns>
-     public static async Task<Holiday[]> GetHolidaysAsync(int year)
+        private static readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(5) };
+        
+        /// <summary>
+        /// Gathers the holidays from Nager.Date API. (https://nagerholidays.com/)<br/>
+        /// If there would be any problems with the API, then we have a backup calculator for holidays based on the setup Sweden has since 2005 and forward.
+        /// </summary>
+        /// <param name="year"></param>
+        /// <returns>Array of swedish holidays</returns>
+        public static async Task<Holiday[]> GetHolidaysAsync(int year)
         {
             try
             {
-                using var httpClient = new HttpClient();
-                Holiday[]? holidays = await httpClient.GetFromJsonAsync<Holiday[]>(
+                Holiday[]? holidays = await _httpClient.GetFromJsonAsync<Holiday[]>(
                     $"https://nagerholidays.com/api/v4/Holidays/SE/{year}");
                 
                 if (holidays != null) return holidays;
             }
             catch (Exception e) // Mostly if there would be any error regarding HTTP connection to API.
             {
-                Console.WriteLine($"Error regarding API for getting holidays: {e}");
+                Console.WriteLine($"Error regarding API for getting holidays, using pre-built setup for setting up swedish holidays: {e}");
             }
 
             return GetSwedishHolidaysFallback(year);

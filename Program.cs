@@ -2,23 +2,23 @@ namespace TollFeeCalculator
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             TollCalculator calc = new();
 
-            Vehicle[] vehicles =
+            IVehicle[] vehicles =
             [
                 new Car(),
             ];
             DateTime testDay = new DateTime(2026, 12, 23);
-            DateTime[] timestamps = GenerateRandomTimestamps(testDay, count: 6);
+            DateTime[] timestamps = GenerateRandomTimestamps(testDay, count: 12);
 
             Console.WriteLine($"Testing toll fees for {testDay:yyyy-MM-dd} ({testDay.DayOfWeek})");
             Console.WriteLine("Timestamps:");
 
-            foreach(Vehicle vehicle in vehicles)
+            foreach(IVehicle vehicle in vehicles)
             {
-                int fee = calc.GetTollFee(vehicle, timestamps);
+                int fee = await calc.GetTollFeeAsync(vehicle, timestamps);
                 Console.WriteLine($"{vehicle.GetVehicleType()}: {fee} SEK");
             }
         }
@@ -29,7 +29,7 @@ namespace TollFeeCalculator
 
             for (int i = 0; i < count; i++)
             {
-                int hour = random.Next(6, 19);
+                int hour = random.Next(4, 19);
                 int minute = random.Next(0, 60);
                 int second = random.Next(0, 60);
                 timestamps[i] = new DateTime(day.Year, day.Month, day.Day, hour, minute, second);

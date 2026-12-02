@@ -5,4 +5,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="TollCalculator.Tests\**" />
+    <EmbeddedResource Remove="TollCalculator.Tests\**" />
+    <None Remove="TollCalculator.Tests\**" />
+  </ItemGroup>
 </Project>
