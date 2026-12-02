@@ -81,7 +81,9 @@ namespace TollFeeCalculator
 
             return new DateOnly(year, month, day);
         }
-
+        /// <param name="startDate"></param>
+        /// <param name="targetDay"></param>
+        /// <returns>The date of the target day in week from the start date</returns>
         private static DateOnly GetNextOrSameDayOfWeek(DateOnly startDate, DayOfWeek targetDay)
         {
             int daysUntilTarget = ((int)targetDay - (int)startDate.DayOfWeek + 7) % 7;

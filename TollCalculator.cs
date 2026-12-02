@@ -5,22 +5,24 @@ namespace TollFeeCalculator
     {
         private Holiday[] _holidays { get; set; }
         private int _currentYear { get;set; }
-        /// <summary> Calculate the total toll fee for one day </summary>
-        /// <param name="vehicle"> The vehicle </param>
-        /// <param name="dates"> Date and time of all passes on one day </param>
-        /// <returns> The total toll fee for that day </returns>
-        
+
         public TollCalculator()
         {
             _currentYear = DateTime.Now.Year;
             _holidays = HolidayCalculator.GetHolidaysAsync(_currentYear).Result;
         }
+
+        /// <summary> Calculate the total toll fee for one day </summary>
+        /// <param name="vehicle"> The vehicle </param>
+        /// <param name="dates"> Date and time of all passes on one day </param>
+        /// <returns> The total toll fee for that day </returns>
         public int GetTollFee(Vehicle vehicle, DateTime[] dates)
         {
             //Depending on if the function is "up and running" constantly, there will be a check and an update of the holidays if needed.
-            if(DateTime.Now.Year != _currentYear)
+            if(dates.First().Year != _currentYear)
             {
-                _currentYear = DateTime.Now.Year;
+
+                _currentYear = dates.First().Year;
                 _holidays = HolidayCalculator.GetHolidaysAsync(_currentYear).Result;
             }
 
@@ -29,23 +31,25 @@ namespace TollFeeCalculator
             if(_holidays.Any(d => DateOnly.FromDateTime(intervalStart) == d.Date)) return 0;
 
             int totalFee = 0;
+            int tempFee = GetTollFee(intervalStart, vehicle);
+
             foreach (DateTime date in dates)
             {
                 int nextFee = GetTollFee(date, vehicle);
-                int tempFee = GetTollFee(intervalStart, vehicle);
 
-                long diffInMillies = date.Millisecond - intervalStart.Millisecond;
-                long minutes = diffInMillies/1000/60;
-
-                if (minutes <= 60)
+                Console.Write($"{(date - intervalStart).TotalHours} - ");
+                if (Math.Abs((date - intervalStart).TotalHours) < 1)
                 {
+                    Console.WriteLine($"{intervalStart:HH:mm:ss} | {date:HH:mm:ss} - Current fee: {totalFee} | nextFee = {nextFee} | tempFee = {tempFee} | ");
                     if (totalFee > 0) totalFee -= tempFee;
                     if (nextFee >= tempFee) tempFee = nextFee;
                     totalFee += tempFee;
                 }
                 else
                 {
+                    Console.WriteLine($"{intervalStart:HH:mm:ss} | {date:HH:mm:ss} - Current fee: {totalFee} | nextFee = {nextFee} | tempFee = {tempFee} | More than an hour passed");
                     totalFee += nextFee;
+                    intervalStart = date;
                 }
             }
             if (totalFee > 60) totalFee = 60;
@@ -56,7 +60,7 @@ namespace TollFeeCalculator
         /// Simple check if the vehicle is tollfree or not. 
         /// </summary>
         /// <param name="vehicle">The vehicle</param>
-        /// <returns>True IF the vehicle is tollfree (is mentioned in the `TollFreeVehicles` enum).</returns>
+        /// <returns>True IF the vehicle is tollfree (is mentioned in the `TollFreeVehicles` enum)</returns>
         private bool IsTollFreeVehicle(Vehicle vehicle)
         {
             return vehicle != null && Enum.TryParse<TollFreeVehicles>(vehicle.GetVehicleType(), out var _);  //Just binds the value to something. As long as the value can be set, it is in the enum list.
@@ -100,7 +104,7 @@ namespace TollFeeCalculator
         /// Check if the specific date is tollfree
         /// </summary>
         /// <param name="date">Specific date</param>
-        /// <returns>True IF the date is tollfree.</returns>
+        /// <returns>True IF the date is tollfree</returns>
         private bool IsTollFreeDate(DateTime date)
         {
              return date.DayOfWeek == DayOfWeek.Saturday || 

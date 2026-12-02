@@ -10,7 +10,6 @@ namespace TollFeeCalculator
             [
                 new Car(),
             ];
-
             DateTime testDay = new DateTime(2026, 12, 23);
             DateTime[] timestamps = GenerateRandomTimestamps(testDay, count: 6);
 
@@ -35,9 +34,7 @@ namespace TollFeeCalculator
                 int second = random.Next(0, 60);
                 timestamps[i] = new DateTime(day.Year, day.Month, day.Day, hour, minute, second);
             }
-
             return timestamps;
         }
-
     }
 }
