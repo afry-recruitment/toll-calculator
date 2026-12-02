@@ -29,9 +29,6 @@ namespace TollFeeCalculator
             dates = dates.Order().ToArray();
             DateTime? intervalStart = null;
 
-
-            //Making sure to return 0 if it is a holiday         
-
             int totalFee = 0;
             int tempFee = 0;
 
@@ -51,11 +48,12 @@ namespace TollFeeCalculator
                     totalFee = totalFee - tempFee + nextFee;
                     tempFee = nextFee;
                 }
-
             }
+
             if (totalFee > 60) totalFee = 60;
             return totalFee;
         }
+
         /// <summary>
         /// Returns specific toll fee for time and date.
         /// </summary>
@@ -87,6 +85,7 @@ namespace TollFeeCalculator
             else if (hour == 18 && minute <= 29) return 8;
             else return 0;
         }
+        
         /// <summary>
         /// Check if the specific date is tollfree
         /// </summary>

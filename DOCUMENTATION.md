@@ -114,20 +114,20 @@ An xUnit suite covering:
 
 ---
 
-## Johans addition
+## Johan's addition
 
 I use AI as a companion while coding. Therefore, if I add something, I want to be sure that I understand the logic behind it and can be held responsible for the outcome.
 
-There where alot of smaller bugs that I took care of, as well as setting up a xUnit test for the project in the end. 
+There where a lot of smaller bugs that I took care of, as well as setting up an xUnit test suite for the project in the end. 
 
-The sections that where specifically made with AI is:
+The sections that were made with AI assistance are:
 
 - xUnit tests
-- Boiler plate code (the section inside main for now in Program.cs)
+- Boilerplate code (the section inside main for now in Program.cs)
 - Holiday calculator part (I'm not that smart, but I do love it!)
 - Smaller cleanup at the end, making sure that I have not missed anything specific
-- This documentation.md file (Everything that is not under `Johans addition`)
+- This DOCUMENTATION.md file (Everything that is not under `Johan's addition`)
 
-However, I do go through the code, as well as any possible "fix" afterwards, to make sure what it's suppose to do and how it all functions.
+However, I do go through the code, as well as any possible "fix" afterwards, to make sure what it's supposed to do and how it all functions.
 
 Thank you for the opportunity! :)
