@@ -63,7 +63,7 @@ internal sealed class RequestValidator
         var withoutTimestamp = passes.Count(pass => pass == default);
         if (withoutTimestamp > 0)
         {
-            errors.Add(new(IssueCodes.DefaultTimestamp, Text($"{withoutTimestamp} passes have no timestamp.")));
+            errors.Add(new(IssueCodes.DefaultTimestamp, Text($"Passes without a timestamp: {withoutTimestamp}.")));
         }
 
         var latestAllowed = _timeProvider.GetUtcNow() + _allowedClockSkew;
@@ -72,7 +72,7 @@ internal sealed class RequestValidator
         {
             errors.Add(new(
                 IssueCodes.FutureTimestamp,
-                Text($"{inFuture.Count} passes are in the future, first {inFuture.Min():O}.")));
+                Text($"Passes in the future: {inFuture.Count}, first {inFuture.Min():O}.")));
         }
 
         // Passes that are already rejected above would only make the period look wrong.
@@ -94,7 +94,7 @@ internal sealed class RequestValidator
         var duplicates = passes.Count - passes.Distinct().Count();
         if (duplicates > 0)
         {
-            warnings.Add(new(IssueCodes.DuplicatePasses, Text($"{duplicates} passes were sent more than once.")));
+            warnings.Add(new(IssueCodes.DuplicatePasses, Text($"Passes sent more than once: {duplicates}.")));
         }
 
         return new RequestValidationResult(errors, warnings);
