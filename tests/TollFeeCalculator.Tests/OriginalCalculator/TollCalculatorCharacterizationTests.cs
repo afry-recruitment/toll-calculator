@@ -73,29 +73,7 @@ public sealed class TollCalculatorCharacterizationTests
         Assert.Equal(Fees.None, fee);
     }
 
-    /// <summary>
-    /// Every weekday the original code lists as toll-free in 2013. They turn out to be the Swedish
-    /// public holidays plus the day before each (Nov 1 is the day before All Saints' Day, Nov 2).
-    /// </summary>
-    public static TheoryData<DateOnly> TollFreeWeekdays2013 =>
-    [
-        new(2013, 1, 1),
-        new(2013, 3, 28),
-        new(2013, 3, 29),
-        new(2013, 4, 1),
-        new(2013, 4, 30),
-        new(2013, 5, 1),
-        new(2013, 5, 8),
-        new(2013, 5, 9),
-        new(2013, 6, 5),
-        new(2013, 6, 6),
-        new(2013, 6, 21),
-        new(2013, 11, 1),
-        new(2013, 12, 24),
-        new(2013, 12, 25),
-        new(2013, 12, 26),
-        new(2013, 12, 31),
-    ];
+    public static TheoryData<DateOnly> TollFreeWeekdays2013 => [.. OriginalTollFreeDates.Weekdays2013];
 
     [Theory]
     [MemberData(nameof(TollFreeWeekdays2013))]
