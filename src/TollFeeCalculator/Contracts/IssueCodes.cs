@@ -21,6 +21,9 @@ public static class IssueCodes
     /// <summary>The passes cover more days than allowed.</summary>
     public const string PeriodTooLong = nameof(PeriodTooLong);
 
+    /// <summary>A day calculation got passes from more than one day.</summary>
+    public const string PassesOnSeveralDays = nameof(PassesOnSeveralDays);
+
     /// <summary>Warning: the same pass was sent more than once. It is only charged once.</summary>
     public const string DuplicatePasses = nameof(DuplicatePasses);
 }

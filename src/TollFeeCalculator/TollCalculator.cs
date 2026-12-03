@@ -1,108 +1,84 @@
-﻿using System;
-using System.Globalization;
-using TollFeeCalculator;
+﻿using System.Collections.Frozen;
+using Microsoft.Extensions.Options;
+using TollFeeCalculator.Configuration;
+using TollFeeCalculator.Rules;
+using TollFeeCalculator.Validation;
 
-public class TollCalculator
+namespace TollFeeCalculator;
+
+/// <summary>
+/// Calculates toll fees per vehicle. Stores nothing and is safe to share between threads.
+/// </summary>
+public sealed class TollCalculator
 {
+    private readonly TollTimeZone _timeZone;
+    private readonly TollFreeDates _tollFreeDates;
+    private readonly FrozenSet<VehicleType> _tollFreeVehicleTypes;
+    private readonly DayFeeCalculator _dayFees;
+    private readonly RequestValidator _validator;
 
-    /**
-     * Calculate the total toll fee for one day
-     *
-     * @param vehicle - the vehicle
-     * @param dates   - date and time of all passes on one day
-     * @return - the total toll fee for that day
-     */
-
-    public int GetTollFee(Vehicle vehicle, DateTime[] dates)
+    /// <param name="options">The fee rules.</param>
+    /// <param name="timeProvider">Gives the current time, used to reject passes in the future.</param>
+    /// <exception cref="ArgumentNullException">An argument is null.</exception>
+    /// <exception cref="ArgumentException">The options are invalid.</exception>
+    public TollCalculator(TollFeeOptions options, TimeProvider timeProvider)
     {
-        DateTime intervalStart = dates[0];
-        int totalFee = 0;
-        foreach (DateTime date in dates)
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+
+        var validation = new TollFeeOptionsValidator().Validate(Options.DefaultName, options);
+        if (validation.Failed)
         {
-            int nextFee = GetTollFee(date, vehicle);
-            int tempFee = GetTollFee(intervalStart, vehicle);
-
-            long diffInMillies = date.Millisecond - intervalStart.Millisecond;
-            long minutes = diffInMillies/1000/60;
-
-            if (minutes <= 60)
-            {
-                if (totalFee > 0) totalFee -= tempFee;
-                if (nextFee >= tempFee) tempFee = nextFee;
-                totalFee += tempFee;
-            }
-            else
-            {
-                totalFee += nextFee;
-            }
+            throw new ArgumentException($"Invalid toll fee options: {validation.FailureMessage}", nameof(options));
         }
-        if (totalFee > 60) totalFee = 60;
-        return totalFee;
+
+        _timeZone = new TollTimeZone(options.TimeZone);
+        _tollFreeDates = new TollFreeDates(options.TollFreeDates);
+        _tollFreeVehicleTypes = options.TollFreeVehicleTypes.ToFrozenSet();
+        _dayFees = new DayFeeCalculator(
+            new FeeSchedule(options.FeeSchedule), options.SingleChargeWindowMinutes, options.DailyMaxFee);
+        _validator = new RequestValidator(options.Limits, _timeZone, timeProvider);
     }
 
-    private bool IsTollFreeVehicle(Vehicle vehicle)
+    /// <summary>Calculates the fee for one vehicle and one day. Passes on more than one day are rejected.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="request"/> is null.</exception>
+    /// <exception cref="ArgumentException">The request has no list of passes.</exception>
+    public VehicleTollResult CalculateDay(VehicleTollRequest request) => Calculate(request, singleDay: true);
+
+    /// <summary>Calculates the fee for one vehicle over all days that have passes.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="request"/> is null.</exception>
+    /// <exception cref="ArgumentException">The request has no list of passes.</exception>
+    public VehicleTollResult CalculatePeriod(VehicleTollRequest request) => Calculate(request, singleDay: false);
+
+    private VehicleTollResult Calculate(VehicleTollRequest request, bool singleDay)
     {
-        if (vehicle == null) return false;
-        String vehicleType = vehicle.GetVehicleType();
-        return vehicleType.Equals(TollFreeVehicles.Motorbike.ToString()) ||
-               vehicleType.Equals(TollFreeVehicles.Tractor.ToString()) ||
-               vehicleType.Equals(TollFreeVehicles.Emergency.ToString()) ||
-               vehicleType.Equals(TollFreeVehicles.Diplomat.ToString()) ||
-               vehicleType.Equals(TollFreeVehicles.Foreign.ToString()) ||
-               vehicleType.Equals(TollFreeVehicles.Military.ToString());
-    }
-
-    public int GetTollFee(DateTime date, Vehicle vehicle)
-    {
-        if (IsTollFreeDate(date) || IsTollFreeVehicle(vehicle)) return 0;
-
-        int hour = date.Hour;
-        int minute = date.Minute;
-
-        if (hour == 6 && minute >= 0 && minute <= 29) return 8;
-        else if (hour == 6 && minute >= 30 && minute <= 59) return 13;
-        else if (hour == 7 && minute >= 0 && minute <= 59) return 18;
-        else if (hour == 8 && minute >= 0 && minute <= 29) return 13;
-        else if (hour >= 8 && hour <= 14 && minute >= 30 && minute <= 59) return 8;
-        else if (hour == 15 && minute >= 0 && minute <= 29) return 13;
-        else if (hour == 15 && minute >= 0 || hour == 16 && minute <= 59) return 18;
-        else if (hour == 17 && minute >= 0 && minute <= 59) return 13;
-        else if (hour == 18 && minute >= 0 && minute <= 29) return 8;
-        else return 0;
-    }
-
-    private Boolean IsTollFreeDate(DateTime date)
-    {
-        int year = date.Year;
-        int month = date.Month;
-        int day = date.Day;
-
-        if (date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday) return true;
-
-        if (year == 2013)
+        var validation = _validator.Validate(request);
+        if (!validation.IsValid)
         {
-            if (month == 1 && day == 1 ||
-                month == 3 && (day == 28 || day == 29) ||
-                month == 4 && (day == 1 || day == 30) ||
-                month == 5 && (day == 1 || day == 8 || day == 9) ||
-                month == 6 && (day == 5 || day == 6 || day == 21) ||
-                month == 7 ||
-                month == 11 && day == 1 ||
-                month == 12 && (day == 24 || day == 25 || day == 26 || day == 31))
-            {
-                return true;
-            }
+            return VehicleTollResult.Rejected(request.VehicleId ?? string.Empty, validation.Errors, validation.Warnings);
         }
-        return false;
-    }
 
-    private enum TollFreeVehicles
-    {
-        Motorbike = 0,
-        Tractor = 1,
-        Emergency = 2,
-        Diplomat = 3,
-        Foreign = 4,
-        Military = 5
+        var passesPerDay = request.Passes
+            .Distinct()
+            .Order()
+            .Select(pass => new LocalPass(pass, _timeZone.ToLocal(pass)))
+            .GroupBy(pass => DateOnly.FromDateTime(pass.Local.DateTime))
+            .ToList();
+
+        if (singleDay && passesPerDay.Count > 1)
+        {
+            CalculationIssue error = new(IssueCodes.PassesOnSeveralDays, "A day calculation needs passes from one local day.");
+            return VehicleTollResult.Rejected(request.VehicleId, [error], validation.Warnings);
+        }
+
+        var vehicleIsFree = _tollFreeVehicleTypes.Contains(request.VehicleType);
+        var days = passesPerDay
+            .Select(day => _dayFees.Calculate(
+                day.Key,
+                [.. day],
+                vehicleIsFree ? TollFreeReason.TollFreeVehicle : _tollFreeDates.ReasonFor(day.Key)))
+            .ToList();
+
+        return VehicleTollResult.Calculated(request.VehicleId, days, validation.Warnings);
     }
 }
