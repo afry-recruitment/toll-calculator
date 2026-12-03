@@ -20,4 +20,7 @@ public enum TollFreeReason
 
     /// <summary>Toll-free date from configuration.</summary>
     AdditionalDate = 6,
+
+    /// <summary>Midsummer Eve, Christmas Eve or New Year's Eve.</summary>
+    HolidayEve = 7,
 }
