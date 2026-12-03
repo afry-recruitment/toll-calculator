@@ -1,30 +1,28 @@
 ﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using TollFeeCalculator.Configuration;
 
 namespace TollFeeCalculator.Tests.Configuration;
 
-// Loads the appsettings.json that ships with the console app.
+// Loads the appsettings.json that ships with the console app, the same way the app does.
 internal static class ShippedOptions
 {
     private const string AppSettingsFile = "appsettings.json";
 
-    public static TollFeeOptions Load()
-    {
-        var configuration = new ConfigurationBuilder()
+    public static IConfiguration Configuration() =>
+        new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
             .AddJsonFile(AppSettingsFile, optional: false)
             .Build();
 
-        return Bind(configuration)
-            ?? throw new InvalidOperationException($"{AppSettingsFile} has no {TollFeeOptions.SectionName} section.");
-    }
+    public static TollFeeOptions Load() => Bind(Configuration());
 
-    // Without ErrorOnUnknownConfiguration the binder silently skips misspelled keys and
-    // unknown values. The app must bind the same way.
-    public static TollFeeOptions? Bind(IConfiguration configuration) =>
-        configuration
-            .GetSection(TollFeeOptions.SectionName)
-            .Get<TollFeeOptions>(binder => binder.ErrorOnUnknownConfiguration = true);
+    public static TollFeeOptions Bind(IConfiguration configuration)
+    {
+        using var provider = new ServiceCollection().AddTollFeeCalculator(configuration).BuildServiceProvider();
+        return provider.GetRequiredService<IOptions<TollFeeOptions>>().Value;
+    }
 }
 
 // Fees in the shipped appsettings.json, in SEK.
