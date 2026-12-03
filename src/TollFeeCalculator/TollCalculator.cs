@@ -1,4 +1,6 @@
 ﻿using System.Collections.Frozen;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using TollFeeCalculator.Configuration;
 using TollFeeCalculator.Rules;
@@ -9,8 +11,9 @@ namespace TollFeeCalculator;
 /// <summary>
 /// Calculates toll fees per vehicle. Stores nothing and is safe to share between threads.
 /// </summary>
-public sealed class TollCalculator
+public sealed partial class TollCalculator
 {
+    private readonly ILogger<TollCalculator> _logger;
     private readonly TollTimeZone _timeZone;
     private readonly TollFreeDates _tollFreeDates;
     private readonly FrozenSet<VehicleType> _tollFreeVehicleTypes;
@@ -19,12 +22,15 @@ public sealed class TollCalculator
 
     /// <param name="options">The fee rules.</param>
     /// <param name="timeProvider">Gives the current time, used to reject passes in the future.</param>
-    /// <exception cref="ArgumentNullException">An argument is null.</exception>
+    /// <param name="logger">Logs unexpected errors in <see cref="CalculateBatch"/>. Optional.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="timeProvider"/> is null.</exception>
     /// <exception cref="ArgumentException">The options are invalid.</exception>
-    public TollCalculator(TollFeeOptions options, TimeProvider timeProvider)
+    public TollCalculator(TollFeeOptions options, TimeProvider timeProvider, ILogger<TollCalculator>? logger = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(timeProvider);
+
+        _logger = logger ?? NullLogger<TollCalculator>.Instance;
 
         var validation = new TollFeeOptionsValidator().Validate(Options.DefaultName, options);
         if (validation.Failed)
@@ -49,6 +55,63 @@ public sealed class TollCalculator
     /// <exception cref="ArgumentNullException"><paramref name="request"/> is null.</exception>
     /// <exception cref="ArgumentException">The request has no list of passes.</exception>
     public VehicleTollResult CalculatePeriod(VehicleTollRequest request) => Calculate(request, singleDay: false);
+
+    /// <summary>
+    /// Calculates the period fee for each vehicle, one at a time, in the same order as the input.
+    /// A vehicle that fails doesn't stop the others. A vehicle id used twice is rejected the second time.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="requests"/> is null.</exception>
+    /// <exception cref="ArgumentException">An item in <paramref name="requests"/> is null. Thrown while enumerating.</exception>
+    public IEnumerable<VehicleTollResult> CalculateBatch(IEnumerable<VehicleTollRequest> requests)
+    {
+        ArgumentNullException.ThrowIfNull(requests);
+        return CalculateEach(requests);
+    }
+
+    private IEnumerable<VehicleTollResult> CalculateEach(IEnumerable<VehicleTollRequest> requests)
+    {
+        var seenVehicleIds = new HashSet<string>(StringComparer.Ordinal);
+        var position = 0;
+
+        foreach (var request in requests)
+        {
+            if (request is null)
+            {
+                throw new ArgumentException($"The request at position {position} is null.", nameof(requests));
+            }
+
+            yield return CalculateOne(request, position, seenVehicleIds);
+            position++;
+        }
+    }
+
+    private VehicleTollResult CalculateOne(VehicleTollRequest request, int position, HashSet<string> seenVehicleIds)
+    {
+        var vehicleId = request.VehicleId ?? string.Empty;
+
+        // Two results for the same vehicle could be billed twice and get past the daily cap.
+        // Empty ids are left to the validator.
+        if (!string.IsNullOrWhiteSpace(vehicleId) && !seenVehicleIds.Add(vehicleId))
+        {
+            CalculationIssue error = new(IssueCodes.DuplicateVehicleId, "The vehicle id was already used in this batch.");
+            return VehicleTollResult.Rejected(vehicleId, [error], []);
+        }
+
+        try
+        {
+            return CalculatePeriod(request);
+        }
+        catch (Exception exception)
+        {
+            // Only the position is logged. The vehicle id and passes are personal data.
+            LogCalculationFailed(position, exception);
+            return VehicleTollResult.Failed(
+                vehicleId, new CalculationIssue(IssueCodes.UnexpectedError, "The calculation failed unexpectedly."));
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Toll calculation failed for the vehicle at batch position {Position}.")]
+    private partial void LogCalculationFailed(int position, Exception exception);
 
     private VehicleTollResult Calculate(VehicleTollRequest request, bool singleDay)
     {

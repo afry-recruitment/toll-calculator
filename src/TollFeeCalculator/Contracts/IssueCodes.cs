@@ -24,6 +24,12 @@ public static class IssueCodes
     /// <summary>A day calculation got passes from more than one day.</summary>
     public const string PassesOnSeveralDays = nameof(PassesOnSeveralDays);
 
+    /// <summary>The vehicle id was already used earlier in the same batch.</summary>
+    public const string DuplicateVehicleId = nameof(DuplicateVehicleId);
+
+    /// <summary>Something went wrong that wasn't caused by the input. Retrying won't help.</summary>
+    public const string UnexpectedError = nameof(UnexpectedError);
+
     /// <summary>Warning: the same pass was sent more than once. It is only charged once.</summary>
     public const string DuplicatePasses = nameof(DuplicatePasses);
 }
