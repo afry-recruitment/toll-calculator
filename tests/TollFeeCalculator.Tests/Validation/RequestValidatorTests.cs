@@ -91,6 +91,17 @@ public sealed class RequestValidatorTests
     }
 
     [Fact]
+    public void Validate_MorePassesThanAllowed_SkipsChecksOfEachPass()
+    {
+        var validator = Validator(limits => limits with { MaxPassesPerVehicle = SmallLimit });
+        var request = Request([default, default, Now.AddDays(1)]) with { VehicleId = string.Empty };
+
+        var result = validator.Validate(request);
+
+        Assert.Equal([IssueCodes.MissingVehicleId, IssueCodes.TooManyPasses], result.Errors.Select(error => error.Code));
+    }
+
+    [Fact]
     public void Validate_PassesCoverMoreDaysThanAllowed_ReturnsError()
     {
         var validator = Validator(limits => limits with { MaxPeriodDays = SmallLimit });

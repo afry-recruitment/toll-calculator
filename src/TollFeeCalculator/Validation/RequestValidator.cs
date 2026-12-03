@@ -51,9 +51,11 @@ internal sealed class RequestValidator
             errors.Add(new(IssueCodes.UndefinedVehicleType, Text($"Vehicle type {(int)request.VehicleType} is not known.")));
         }
 
+        // The limit protects against huge inputs, so don't look at each pass.
         if (passes.Count > _maxPassesPerVehicle)
         {
             errors.Add(new(IssueCodes.TooManyPasses, Text($"{passes.Count} passes, but at most {_maxPassesPerVehicle} are allowed.")));
+            return new RequestValidationResult(errors, []);
         }
 
         var withoutTimestamp = passes.Count(pass => pass == default);
