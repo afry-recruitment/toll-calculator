@@ -1,0 +1,30 @@
+[
+  {
+    "vehicleId": "car-normal-day",
+    "vehicleType": "Car",
+    "passes": [ "2026-02-03T06:15:00+01:00", "2026-02-03T06:45:00+01:00", "2026-02-03T15:45:00+01:00" ]
+  },
+  {
+    "vehicleId": "car-hits-daily-max",
+    "vehicleType": "Car",
+    "passes": [
+      "2026-02-04T06:00:00+01:00", "2026-02-04T07:05:00+01:00", "2026-02-04T08:10:00+01:00",
+      "2026-02-04T15:30:00+01:00", "2026-02-04T16:35:00+01:00", "2026-02-04T17:40:00+01:00"
+    ]
+  },
+  {
+    "vehicleId": "car-several-days-utc",
+    "vehicleType": "Car",
+    "passes": [ "2026-02-05T06:30:00Z", "2026-02-07T07:30:00Z", "2026-04-03T07:30:00Z" ]
+  },
+  {
+    "vehicleId": "motorbike",
+    "vehicleType": "Motorbike",
+    "passes": [ "2026-02-03T07:30:00+01:00" ]
+  },
+  {
+    "vehicleId": "car-bad-data",
+    "vehicleType": "Car",
+    "passes": [ "0001-01-01T00:00:00+00:00", "2099-01-01T07:30:00+01:00" ]
+  }
+]
