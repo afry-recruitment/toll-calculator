@@ -8,4 +8,8 @@
     <ProjectReference Include="..\TollFeeCalculator\TollFeeCalculator.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
