@@ -16,20 +16,20 @@ public sealed class SwedishPublicHolidaysTests
     }
 
     [Fact]
-    public void PublicHolidaysIn_2025_ReturnsOfficialHolidays()
+    public void IsPublicHoliday_EveryDayOf2025_MatchesOfficialHolidays()
     {
         DateOnly[] expected =
         [
             new(2025, 1, 1), new(2025, 1, 6), new(2025, 4, 18), new(2025, 4, 20), new(2025, 4, 21),
-            new(2025, 5, 1), new(2025, 5, 29), new(2025, 6, 8), new(2025, 6, 6), new(2025, 6, 21),
+            new(2025, 5, 1), new(2025, 5, 29), new(2025, 6, 6), new(2025, 6, 8), new(2025, 6, 21),
             new(2025, 11, 1), new(2025, 12, 25), new(2025, 12, 26),
         ];
 
-        Assert.Equal(expected.Order(), SwedishPublicHolidays.PublicHolidaysIn(2025).Order());
+        Assert.Equal(expected, DaysIn(2025).Where(SwedishPublicHolidays.IsPublicHoliday));
     }
 
     [Fact]
-    public void PublicHolidaysIn_2026_ReturnsOfficialHolidays()
+    public void IsPublicHoliday_EveryDayOf2026_MatchesOfficialHolidays()
     {
         DateOnly[] expected =
         [
@@ -38,13 +38,14 @@ public sealed class SwedishPublicHolidaysTests
             new(2026, 10, 31), new(2026, 12, 25), new(2026, 12, 26),
         ];
 
-        Assert.Equal(expected.Order(), SwedishPublicHolidays.PublicHolidaysIn(2026).Order());
+        Assert.Equal(expected, DaysIn(2026).Where(SwedishPublicHolidays.IsPublicHoliday));
     }
 
     [Theory]
     [InlineData(2025, 6, 20)]
     [InlineData(2026, 6, 19)]
-    public void HolidayEvesIn_Year_ReturnsMidsummerChristmasAndNewYearsEve(int year, int midsummerMonth, int midsummerDay)
+    public void IsHolidayEve_EveryDayOfYear_MatchesMidsummerChristmasAndNewYearsEve(
+        int year, int midsummerMonth, int midsummerDay)
     {
         DateOnly[] expected =
         [
@@ -53,6 +54,14 @@ public sealed class SwedishPublicHolidaysTests
             new(year, 12, 31),
         ];
 
-        Assert.Equal(expected, SwedishPublicHolidays.HolidayEvesIn(year));
+        Assert.Equal(expected, DaysIn(year).Where(SwedishPublicHolidays.IsHolidayEve));
+    }
+
+    private static IEnumerable<DateOnly> DaysIn(int year)
+    {
+        for (var day = new DateOnly(year, 1, 1); day.Year == year; day = day.AddDays(1))
+        {
+            yield return day;
+        }
     }
 }

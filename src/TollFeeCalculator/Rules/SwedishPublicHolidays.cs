@@ -6,6 +6,7 @@ internal static class SwedishPublicHolidays
     private const int DaysPerWeek = 7;
     private const int MidsummerEveOffset = -1;
     private const int GoodFridayOffset = -2;
+    private const int EasterSundayOffset = 0;
     private const int EasterMondayOffset = 1;
     private const int AscensionDayOffset = 39;
     private const int WhitSundayOffset = 49;
@@ -23,40 +24,30 @@ internal static class SwedishPublicHolidays
     private static readonly (int Month, int Day) EarliestMidsummerDay = (6, 20);
     private static readonly (int Month, int Day) EarliestAllSaintsDay = (10, 31);
 
-    /// <summary>The official public holidays of the year.</summary>
-    public static IReadOnlyList<DateOnly> PublicHolidaysIn(int year)
+    /// <summary>Whether the date is an official public holiday.</summary>
+    public static bool IsPublicHoliday(DateOnly date)
     {
-        var easterSunday = EasterSunday(year);
+        if (IsOn(date, NewYearsDay) || IsOn(date, Epiphany) || IsOn(date, MayDay)
+            || IsOn(date, NationalDay) || IsOn(date, ChristmasDay) || IsOn(date, BoxingDay))
+        {
+            return true;
+        }
 
-        return
-        [
-            On(year, NewYearsDay),
-            On(year, Epiphany),
-            easterSunday.AddDays(GoodFridayOffset),
-            easterSunday,
-            easterSunday.AddDays(EasterMondayOffset),
-            On(year, MayDay),
-            easterSunday.AddDays(AscensionDayOffset),
-            easterSunday.AddDays(WhitSundayOffset),
-            On(year, NationalDay),
-            MidsummerDay(year),
-            SaturdayOnOrAfter(On(year, EarliestAllSaintsDay)),
-            On(year, ChristmasDay),
-            On(year, BoxingDay),
-        ];
+        if (date == MidsummerDay(date.Year) || date == AllSaintsDay(date.Year))
+        {
+            return true;
+        }
+
+        var daysAfterEaster = date.DayNumber - EasterSunday(date.Year).DayNumber;
+        return daysAfterEaster is GoodFridayOffset or EasterSundayOffset or EasterMondayOffset
+            or AscensionDayOffset or WhitSundayOffset;
     }
 
     /// <summary>Midsummer Eve, Christmas Eve and New Year's Eve. Not official holidays, but days off.</summary>
-    public static IReadOnlyList<DateOnly> HolidayEvesIn(int year) =>
-    [
-        MidsummerDay(year).AddDays(MidsummerEveOffset),
-        On(year, ChristmasEve),
-        On(year, NewYearsEve),
-    ];
-
-    public static bool IsPublicHoliday(DateOnly date) => PublicHolidaysIn(date.Year).Contains(date);
-
-    public static bool IsHolidayEve(DateOnly date) => HolidayEvesIn(date.Year).Contains(date);
+    public static bool IsHolidayEve(DateOnly date) =>
+        IsOn(date, ChristmasEve)
+        || IsOn(date, NewYearsEve)
+        || date == MidsummerDay(date.Year).AddDays(MidsummerEveOffset);
 
     /// <summary>Easter Sunday, using the anonymous Gregorian algorithm. The numbers come from the formula.</summary>
     public static DateOnly EasterSunday(int year)
@@ -81,6 +72,8 @@ internal static class SwedishPublicHolidays
 
     private static DateOnly MidsummerDay(int year) => SaturdayOnOrAfter(On(year, EarliestMidsummerDay));
 
+    private static DateOnly AllSaintsDay(int year) => SaturdayOnOrAfter(On(year, EarliestAllSaintsDay));
+
     private static DateOnly SaturdayOnOrAfter(DateOnly date)
     {
         var daysUntilSaturday = ((int)DayOfWeek.Saturday - (int)date.DayOfWeek + DaysPerWeek) % DaysPerWeek;
@@ -88,4 +81,6 @@ internal static class SwedishPublicHolidays
     }
 
     private static DateOnly On(int year, (int Month, int Day) date) => new(year, date.Month, date.Day);
+
+    private static bool IsOn(DateOnly date, (int Month, int Day) day) => date.Month == day.Month && date.Day == day.Day;
 }
