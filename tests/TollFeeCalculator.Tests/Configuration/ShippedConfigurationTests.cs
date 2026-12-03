@@ -8,14 +8,13 @@ namespace TollFeeCalculator.Tests.Configuration;
 // Checks the appsettings.json that ships with the console app.
 public sealed class ShippedConfigurationTests
 {
-    private const string AppSettingsFile = "appsettings.json";
     private const string StockholmTimeZone = "Europe/Stockholm";
     private const int July = 7;
 
     [Fact]
     public void Load_ShippedAppSettings_PassesValidation()
     {
-        var options = LoadShippedOptions();
+        var options = ShippedOptions.Load();
 
         var result = new TollFeeOptionsValidator().Validate(Options.DefaultName, options);
 
@@ -25,7 +24,7 @@ public sealed class ShippedConfigurationTests
     [Fact]
     public void Load_ShippedAppSettings_BindsTimesEnumsAndNestedSections()
     {
-        var options = LoadShippedOptions();
+        var options = ShippedOptions.Load();
 
         Assert.Equal(StockholmTimeZone, options.TimeZone);
         Assert.Equal(TimeOnly.Parse("06:00", CultureInfo.InvariantCulture), options.FeeSchedule[0].From);
@@ -50,7 +49,7 @@ public sealed class ShippedConfigurationTests
     {
         var configuration = InMemoryConfiguration("TollFreeVehicleTypes:0", "Bus");
 
-        Assert.Throws<InvalidOperationException>(() => Bind(configuration));
+        Assert.Throws<InvalidOperationException>(() => ShippedOptions.Bind(configuration));
     }
 
     [Fact]
@@ -58,28 +57,8 @@ public sealed class ShippedConfigurationTests
     {
         var configuration = InMemoryConfiguration("DailyMaxFe", "60");
 
-        Assert.Throws<InvalidOperationException>(() => Bind(configuration));
+        Assert.Throws<InvalidOperationException>(() => ShippedOptions.Bind(configuration));
     }
-
-    private static TollFeeOptions LoadShippedOptions()
-    {
-        var configuration = new ConfigurationBuilder()
-            .SetBasePath(AppContext.BaseDirectory)
-            .AddJsonFile(AppSettingsFile, optional: false)
-            .Build();
-
-        var options = Bind(configuration);
-
-        Assert.NotNull(options);
-        return options;
-    }
-
-    // Without ErrorOnUnknownConfiguration the binder silently skips misspelled keys and
-    // unknown values. The app must bind the same way.
-    private static TollFeeOptions? Bind(IConfiguration configuration) =>
-        configuration
-            .GetSection(TollFeeOptions.SectionName)
-            .Get<TollFeeOptions>(binder => binder.ErrorOnUnknownConfiguration = true);
 
     private static IConfiguration InMemoryConfiguration(string key, string value) =>
         new ConfigurationBuilder()
