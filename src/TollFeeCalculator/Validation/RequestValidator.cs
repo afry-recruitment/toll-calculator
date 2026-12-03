@@ -14,6 +14,8 @@ internal sealed class RequestValidator
     private readonly TimeProvider _timeProvider;
 
     /// <param name="limits">Limits that have passed validation.</param>
+    /// <param name="timeZone">Decides which local day a pass belongs to.</param>
+    /// <param name="timeProvider">Gives the current time, used to reject passes in the future.</param>
     /// <exception cref="ArgumentNullException">Any argument is null.</exception>
     public RequestValidator(LimitOptions limits, TollTimeZone timeZone, TimeProvider timeProvider)
     {
