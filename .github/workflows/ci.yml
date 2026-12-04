@@ -47,3 +47,15 @@ jobs:
         with:
           name: test-results-${{ matrix.os }}
           path: TestResults
+
+      # One package is enough. Publishing to a feed is a single extra step once there is one.
+      - name: Pack
+        if: matrix.os == 'ubuntu-latest'
+        run: dotnet pack src/TollFeeCalculator --configuration Release --no-build --output packages -p:ContinuousIntegrationBuild=true
+
+      - name: Upload package
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: packages
